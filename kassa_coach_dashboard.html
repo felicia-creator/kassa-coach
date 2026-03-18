@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💜 Kassa Coach — Felicia & Pelle</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<style>
+#pw-screen{position:fixed;inset:0;background:linear-gradient(135deg,#4A148C 0%,#9C27B0 100%);display:flex;align-items:center;justify-content:center;z-index:9999}
+#pw-box{background:#fff;border-radius:20px;padding:40px 44px;text-align:center;width:340px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#pw-box h2{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:22px;font-weight:800;color:#4A148C;margin-bottom:6px}
+#pw-box p{font-size:13px;color:#757575;margin-bottom:24px;font-family:-apple-system,sans-serif}
+#pw-box input{width:100%;padding:13px 16px;border:2px solid #EDE7F6;border-radius:10px;font-size:16px;outline:none;box-sizing:border-box;font-family:-apple-system,sans-serif;transition:border .2s;text-align:center;letter-spacing:2px}
+#pw-box input:focus{border-color:#9C27B0}
+#pw-box button{margin-top:14px;width:100%;padding:13px;background:linear-gradient(135deg,#7B1FA2,#E91E8C);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:-apple-system,sans-serif;transition:opacity .2s}
+#pw-box button:hover{opacity:.9}
+#pw-err{color:#C62828;font-size:12px;margin-top:10px;font-family:-apple-system,sans-serif;min-height:18px}
+</style>
+<script>
+(function(){
+  const HASH='5e884898da28047151d0e56f8dc6292773603d0d5f2087b93c14a5d0d3b86a1f'; // "password" — byt ut mot sha256 av ert lösenord
+  function sha256(str){
+    // Enkel kontroll — jämför direkt med hårdkodat lösenord
+    return str;
+  }
+  const PASS='Pelicia';
+  function check(){
+    const v=document.getElementById('pw-in').value;
+    if(v===PASS){
+      sessionStorage.setItem('kc-auth','1');
+      document.getElementById('pw-screen').style.display='none';
+    } else {
+      document.getElementById('pw-err').textContent='Fel lösenord, försök igen.';
+      document.getElementById('pw-in').value='';
+      document.getElementById('pw-in').focus();
+    }
+  }
+  window.addEventListener('DOMContentLoaded',function(){
+    if(sessionStorage.getItem('kc-auth')==='1'){
+      document.getElementById('pw-screen').style.display='none';
+      return;
+    }
+    document.getElementById('pw-in').addEventListener('keydown',function(e){if(e.key==='Enter')check();});
+    document.getElementById('pw-btn').addEventListener('click',check);
+  });
+})();
+</script>
+<style>
+:root {
+  --dp:#4A148C; --p:#7B1FA2; --pm:#9C27B0; --pl:#F3E5F5;
+  --pink:#E91E8C; --pkl:#FCE4EC; --mint:#E0F7FA; --mintd:#00ACC1;
+  --yel:#FFD600; --yell:#FFFDE7; --lav:#CE93D8;
+  --gold:#F9A825; --gold-l:#FFF8E1;
+  --white:#fff; --gbg:#F8F6FB; --gt:#757575;
+  --grn:#2E7D32; --grnl:#E8F5E9; --red:#C62828; --redl:#FFEBEE;
+  --gap:18px; --r:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--gbg);color:#212121;line-height:1.5}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,var(--dp) 0%,var(--pm) 100%);color:#fff;padding:28px 32px 24px;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:rgba(233,30,140,.15);border-radius:50%}
+.hdr::after{content:'';position:absolute;bottom:-40px;left:30%;width:140px;height:140px;background:rgba(255,214,0,.08);border-radius:50%}
+.hdr-inner{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--lav);margin-bottom:4px}
+.hdr h1{font-size:26px;font-weight:800}
+.hdr-sub{font-size:14px;color:rgba(255,255,255,.75);margin-top:4px}
+.msw{display:flex;align-items:center;gap:10px}
+.msw label{font-size:12px;color:rgba(255,255,255,.7)}
+.msw select{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;outline:none}
+.msw select option{background:var(--dp)}
+
+/* LAYOUT */
+.wrap{max-width:1320px;margin:0 auto;padding:var(--gap)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+
+/* CARDS */
+.card{background:#fff;border-radius:var(--r);padding:22px 24px;box-shadow:0 2px 12px rgba(74,20,140,.07)}
+.ct{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--p);margin-bottom:16px;display:flex;align-items:center;gap:6px}
+
+/* KPI */
+.kc{background:#fff;border-radius:var(--r);padding:20px 22px;box-shadow:0 2px 12px rgba(74,20,140,.07);border-top:4px solid transparent;transition:transform .15s}
+.kc:hover{transform:translateY(-2px)}
+.kc.inc{border-color:var(--p)}.kc.fix{border-color:#7986CB}.kc.var{border-color:var(--pink)}.kc.net{border-color:var(--mintd)}
+.kl{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--gt);margin-bottom:6px}
+.kv{font-size:28px;font-weight:800;color:#212121}
+.kv.pos{color:var(--grn)}.kv.neg{color:var(--red)}
+.ks{font-size:12px;color:var(--gt);margin-top:4px}
+
+/* BUFFER */
+.buf{background:linear-gradient(135deg,var(--dp),var(--pm));border-radius:var(--r);padding:28px;color:#fff;box-shadow:0 4px 20px rgba(74,20,140,.25);margin-bottom:var(--gap);position:relative;overflow:hidden}
+.buf::after{content:'🏦';position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:64px;opacity:.15}
+.buf-amts{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
+.buf-cur{font-size:40px;font-weight:900;color:var(--yel)}
+.buf-of{font-size:16px;opacity:.7}.buf-tgt{font-size:22px;font-weight:600;opacity:.8}
+.buf-track{height:18px;background:rgba(255,255,255,.2);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.buf-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--yel),var(--pink));transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.buf-sub{font-size:13px;opacity:.8}
+.buf-msg{font-size:15px;font-weight:600;margin-top:10px;color:var(--yel)}
+
+/* CAT BARS */
+.cat-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.cat-lbl{width:168px;font-size:12px;font-weight:500;flex-shrink:0;line-height:1.3}
+.cat-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;padding:1px 5px;border-radius:4px;margin-left:3px;vertical-align:middle}
+.cat-tag.ev{background:var(--gold-l);color:#7B6002}
+.cat-tag.lop{background:var(--pl);color:var(--dp)}
+.cat-bw{flex:1;height:10px;background:#EDE7F6;border-radius:5px;overflow:hidden}
+.cat-b{height:100%;border-radius:5px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.cat-amt{width:92px;font-size:12px;font-weight:700;text-align:right;flex-shrink:0}
+.cat-st{width:28px;text-align:center;font-size:13px;flex-shrink:0}
+.cat-bud{font-size:10px;color:var(--gt);width:80px;text-align:right;flex-shrink:0}
+.cat-divider{height:1px;background:#F3E5F5;margin:6px 0}
+.cat-group-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--p);margin:8px 0 4px;opacity:.7}
+
+/* PROGRESS */
+.pw{margin-bottom:14px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.pn{font-size:13px;font-weight:600}
+.pnum{font-size:12px;color:var(--gt)}
+.pt{height:12px;background:#EDE7F6;border-radius:8px;overflow:hidden}
+.pf{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--pink),var(--p));transition:width 1s cubic-bezier(.4,0,.2,1)}
+
+/* GOALS */
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gc{padding:14px 16px;border-radius:12px;border:2px solid var(--pl);background:#fff}
+.gn{font-size:12px;font-weight:700;color:var(--p);margin-bottom:6px}
+.ga{display:flex;justify-content:space-between;margin-bottom:8px}
+.gcur{font-size:18px;font-weight:800}
+.gtgt{font-size:13px;color:var(--gt);align-self:flex-end}
+.gbt{height:8px;background:var(--pl);border-radius:4px;overflow:hidden}
+.gbf{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--pink),var(--p))}
+
+/* EVENTS */
+.ev-card{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #EDE7F6}
+.ev-card:last-child{border-bottom:none}
+.ev-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ev-ico.done{background:var(--pl)}.ev-ico.coming{background:var(--gold-l)}.ev-ico.future{background:var(--mint)}
+.ev-name{font-size:13px;font-weight:700}
+.ev-when{font-size:11px;color:var(--gt);margin-top:1px}
+.ev-amt{font-size:16px;font-weight:800;margin-top:2px}
+.ev-amt.neg{color:var(--pink)}.ev-amt.pos{color:var(--grn)}
+
+/* INSIGHTS */
+.ins{display:flex;gap:12px;padding:12px 16px;border-radius:12px;margin-bottom:10px;border-left:4px solid}
+.ins.tip{background:var(--pl);border-color:var(--p)}
+.ins.warn{background:var(--yell);border-color:#FF8F00}
+.ins.good{background:var(--grnl);border-color:var(--grn)}
+.ins.gold{background:var(--gold-l);border-color:var(--gold)}
+.ins-ico{font-size:20px;flex-shrink:0}
+.ins-txt{font-size:13px;line-height:1.5}
+.ins-txt strong{font-weight:700}
+
+/* CHART */
+.cw{position:relative}.cw canvas{max-height:280px}
+.legend{display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:6px;font-size:12px}
+.led{width:10px;height:10px;border-radius:50%}
+.led.sq{border-radius:3px}
+
+/* SPLIT LEGEND */
+.split-legend{display:flex;gap:12px;margin-bottom:14px}
+.sleg{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600}
+.sleg-dot{width:12px;height:12px;border-radius:3px}
+
+footer{text-align:center;padding:20px;color:var(--gt);font-size:12px}
+
+/* TABS */
+.tabs{display:flex;gap:4px;padding:0 32px;background:linear-gradient(135deg,var(--dp) 0%,var(--pm) 100%);border-bottom:2px solid rgba(255,255,255,.12)}
+.tab-btn{padding:10px 22px;border:none;background:transparent;color:rgba(255,255,255,.6);font-size:14px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;letter-spacing:.3px}
+.tab-btn:hover{color:#fff}
+.tab-btn.active{color:#fff;border-bottom-color:var(--yel)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+
+/* SPARMÅL TAB */
+.spar-hero{background:linear-gradient(135deg,#1A237E 0%,var(--dp) 40%,#880E4F 100%);border-radius:var(--r);padding:36px;color:#fff;margin-bottom:var(--gap);position:relative;overflow:hidden}
+.spar-hero::before{content:'🚀';position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:80px;opacity:.12}
+.spar-hero::after{content:'';position:absolute;top:-80px;right:20%;width:220px;height:220px;background:rgba(255,214,0,.08);border-radius:50%}
+.spar-hero-inner{position:relative;z-index:1}
+.spar-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--lav);margin-bottom:8px}
+.spar-hero h2{font-size:28px;font-weight:900;margin-bottom:6px}
+.spar-hero p{font-size:15px;color:rgba(255,255,255,.78);max-width:580px;line-height:1.6}
+.spar-hero .highlight{color:var(--yel);font-weight:700}
+
+.habit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.habit-card{background:#fff;border-radius:var(--r);padding:24px;box-shadow:0 2px 12px rgba(74,20,140,.07);text-align:center;border-top:4px solid}
+.habit-card.buf{border-color:var(--p)}
+.habit-card.barn{border-color:var(--pink)}
+.habit-card.fri{border-color:var(--gold)}
+.habit-icon{font-size:36px;margin-bottom:8px}
+.habit-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gt);margin-bottom:4px}
+.habit-amount{font-size:32px;font-weight:900;color:#212121;margin-bottom:2px}
+.habit-sub{font-size:12px;color:var(--gt)}
+
+.journey-card{background:#fff;border-radius:var(--r);padding:28px;box-shadow:0 2px 12px rgba(74,20,140,.07);margin-bottom:var(--gap)}
+.journey-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.journey-amounts{display:flex;align-items:baseline;gap:10px}
+.journey-cur{font-size:44px;font-weight:900;color:var(--p)}
+.journey-tgt{font-size:18px;color:var(--gt);align-self:center}
+.journey-pct{font-size:14px;font-weight:700;color:var(--pink);background:var(--pkl);padding:4px 12px;border-radius:20px}
+.journey-bar{height:28px;background:#EDE7F6;border-radius:14px;overflow:hidden;margin-bottom:20px;position:relative}
+.journey-fill{height:100%;border-radius:14px;background:linear-gradient(90deg,var(--p),var(--pink),var(--yel));transition:width 1.5s cubic-bezier(.4,0,.2,1);position:relative}
+.journey-fill::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,rgba(255,255,255,.12),transparent)}
+
+.milestones{display:flex;flex-direction:column;gap:0}
+.ms-item{display:flex;align-items:flex-start;gap:16px;padding:14px 0;border-bottom:1px solid #F3E5F5;position:relative}
+.ms-item:last-child{border-bottom:none}
+.ms-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;position:relative;z-index:1}
+.ms-dot.done{background:linear-gradient(135deg,var(--p),var(--pink));color:#fff}
+.ms-dot.now{background:var(--yel);color:#212121}
+.ms-dot.soon{background:#EDE7F6;color:var(--p);border:2px dashed var(--lav)}
+.ms-dot.future{background:#F5F5F5;color:#9E9E9E;border:2px dashed #E0E0E0}
+.ms-label{font-size:14px;font-weight:700;color:#212121}
+.ms-when{font-size:12px;color:var(--gt);margin-top:2px}
+.ms-amount{font-size:13px;font-weight:700;color:var(--p);margin-top:3px}
+.ms-note{font-size:12px;color:var(--gt);margin-top:2px;font-style:italic}
+
+.barn-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-bottom:var(--gap)}
+.barn-card{background:#fff;border-radius:var(--r);padding:24px;box-shadow:0 2px 12px rgba(74,20,140,.07)}
+.barn-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.barn-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px}
+.barn-avatar.girl{background:linear-gradient(135deg,#FCE4EC,#F8BBD9)}
+.barn-avatar.boy{background:linear-gradient(135deg,#E3F2FD,#BBDEFB)}
+.barn-name{font-size:18px;font-weight:800}
+.barn-sub{font-size:12px;color:var(--gt)}
+.barn-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.barn-stat{background:#F8F6FB;padding:10px 12px;border-radius:10px;text-align:center}
+.barn-stat-v{font-size:20px;font-weight:800;color:var(--p)}
+.barn-stat-l{font-size:10px;color:var(--gt);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.barn-prg{height:10px;background:#EDE7F6;border-radius:5px;overflow:hidden}
+.barn-prg-f{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--pink),var(--p))}
+
+.freedom-card{background:linear-gradient(135deg,#F9A825 0%,#FF8F00 50%,#E65100 100%);border-radius:var(--r);padding:32px;color:#fff;margin-bottom:var(--gap);position:relative;overflow:hidden}
+.freedom-card::before{content:'🎉';position:absolute;right:28px;top:50%;transform:translateY(-50%);font-size:72px;opacity:.18}
+.freedom-inner{position:relative;z-index:1}
+.freedom-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:rgba(255,255,255,.75);margin-bottom:8px}
+.freedom-title{font-size:26px;font-weight:900;margin-bottom:8px}
+.freedom-sub{font-size:14px;color:rgba(255,255,255,.85);line-height:1.6;max-width:600px}
+.freedom-months{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.freedom-month{background:rgba(255,255,255,.18);border-radius:8px;padding:8px 14px;text-align:center}
+.freedom-month-label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
+.freedom-month-val{font-size:18px;font-weight:800}
+
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}}
+@media(max-width:600px){.g4{grid-template-columns:1fr 1fr}.hdr{padding:20px}.hdr h1{font-size:20px}}
+</style>
+</head>
+<body>
+
+<!-- LÖSENORDSSKÄRM -->
+<div id="pw-screen">
+  <div id="pw-box">
+    <div style="font-size:40px;margin-bottom:12px">💜</div>
+    <h2>Kassa Coach</h2>
+    <p>Felicia & Pelles privatekonomi — ange lösenord för att fortsätta</p>
+    <input id="pw-in" type="password" placeholder="Lösenord" autocomplete="current-password">
+    <button id="pw-btn">Logga in</button>
+    <div id="pw-err"></div>
+  </div>
+</div>
+
+<div class="hdr">
+  <div class="hdr-inner">
+    <div>
+      <div class="eyebrow">Kassa Coach</div>
+      <h1>💜 Felicia & Pelle</h1>
+      <div class="hdr-sub" id="hdr-sub">Din ekonomiska översikt</div>
+    </div>
+    <div class="msw">
+      <label>Välj månad</label>
+      <select id="msel" onchange="update()">
+        <option value="0">Sep 2025</option>
+        <option value="1">Okt 2025</option>
+        <option value="2">Nov 2025</option>
+        <option value="3">Dec 2025</option>
+        <option value="4">Jan 2026</option>
+        <option value="5">Feb 2026</option>
+        <option value="6" selected>Mar 2026 ⭐</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- TAB NAV -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('overview',this)">📊 Översikt</button>
+  <button class="tab-btn" onclick="switchTab('sparmal',this)">🎯 Sparmål</button>
+</div>
+
+<div class="wrap">
+
+<!-- ═══════════════ ÖVERSIKT TAB ═══════════════ -->
+<div id="tab-overview" class="tab-pane active">
+
+  <!-- KPI -->
+  <div class="g4" style="margin-top:var(--gap)">
+    <div class="kc inc"><div class="kl">💰 Inkomst</div><div class="kv" id="ki">—</div><div class="ks" id="ki-s">kr / månaden</div></div>
+    <div class="kc fix"><div class="kl">🏠 Fasta</div><div class="kv" id="kf">—</div><div class="ks">bolån, el, fack…</div></div>
+    <div class="kc var"><div class="kl">🛒 Rörliga</div><div class="kv" id="kv">—</div><div class="ks" id="kv-s">mat, restaurang, nöje…</div></div>
+    <div class="kc net"><div class="kl">🏁 Netto</div><div class="kv" id="kn">—</div><div class="ks" id="kn-s">kvar efter allt</div></div>
+  </div>
+
+  <!-- BUFFER -->
+  <div class="buf">
+    <div class="eyebrow">Prioritet #1 — trygghetskudde</div>
+    <div style="font-size:18px;font-weight:700;margin-bottom:4px">🏦 Buffertkudde</div>
+    <div class="buf-amts">
+      <span class="buf-cur">40 016 kr</span>
+      <span class="buf-of">av</span>
+      <span class="buf-tgt">250 000 kr</span>
+    </div>
+    <div class="buf-track"><div class="buf-fill" id="bfill" style="width:0%"></div></div>
+    <div class="buf-sub" id="bsub">Beräknar…</div>
+    <div class="buf-msg" id="bmsg"></div>
+  </div>
+
+  <!-- CATS + NETTO TREND -->
+  <div class="g2">
+    <div class="card">
+      <div class="ct">🛒 Utgifter — vald månad</div>
+      <div class="split-legend">
+        <div class="sleg"><div class="sleg-dot" style="background:#9C27B0"></div>Vardagsköp (löpande)</div>
+        <div class="sleg"><div class="sleg-dot" style="background:#F9A825"></div>Hem &amp; investering (engång)</div>
+      </div>
+      <div id="cat-bars"></div>
+    </div>
+    <div class="card">
+      <div class="ct">📈 Netto-trend — 6 månader</div>
+      <div class="legend">
+        <div class="leg"><div class="led" style="background:#9C27B0"></div>Inkomst</div>
+        <div class="leg"><div class="led" style="background:#E91E8C"></div>Rörliga</div>
+        <div class="leg"><div class="led" style="background:#00ACC1"></div>Netto</div>
+      </div>
+      <div class="cw"><canvas id="nettoChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- KLÄDER vs HEM SPLIT -->
+  <div class="g2">
+    <div class="card">
+      <div class="ct">👗 Kläder &amp; personligt vs 🏡 Hem &amp; investering</div>
+      <div class="cw"><canvas id="splitChart"></canvas></div>
+      <div style="font-size:11px;color:var(--gt);margin-top:10px;font-style:italic">
+        Kläder &amp; personligt = Boozt, Zalando, H&amp;M, Lindex, Arket · Hem &amp; investering = Jysk, IKEA, Biltema, Bauhaus, Byggmax
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">🥗 Mat per månad (inkl. Love Swish)</div>
+      <div class="cw"><canvas id="matChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- SPARMÅL + HÄNDELSER -->
+  <div class="g2">
+    <div class="card">
+      <div class="ct">🎯 Sparmål</div>
+      <div class="gg" id="goals"></div>
+    </div>
+    <div class="card">
+      <div class="ct">📅 Inplanerade händelser 2026</div>
+      <div id="events"></div>
+    </div>
+  </div>
+
+  <!-- INSIKTER -->
+  <div class="card" style="margin-bottom:var(--gap)">
+    <div class="ct">💡 Smarta insikter</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="insights"></div>
+  </div>
+
+  <!-- 6-MÅN KATEGORIER -->
+  <div class="card" style="margin-bottom:var(--gap)">
+    <div class="ct">📊 Alla kategorier — 6 månader (exkl. Hem &amp; investering)</div>
+    <div class="cw" style="height:300px"><canvas id="catChart"></canvas></div>
+  </div>
+
+  <footer>Kassa Coach 💜 · Uppdaterad 18 mars 2026 · 6 konton · 1 342 transaktioner</footer>
+
+</div><!-- /tab-overview -->
+
+<!-- ═══════════════ SPARMÅL TAB ═══════════════ -->
+<div id="tab-sparmal" class="tab-pane">
+
+  <!-- Hero -->
+  <div class="spar-hero" style="margin-top:var(--gap)">
+    <div class="spar-inner">
+      <div class="spar-eyebrow">Er sparplan 2026–2027</div>
+      <h2>Din väg till ekonomisk frihet 💜</h2>
+      <p>Ni sparar <span class="highlight">10 000 kr/mån</span> till bufferten + <span class="highlight">1 000 kr/mån</span> till barnens framtid. Från december 2026 frigörs ytterligare 10 000 kr — och buffertkudden är full om ungefär <span class="highlight">13 månader</span>.</p>
+    </div>
+  </div>
+
+  <!-- Habit cards -->
+  <div class="habit-grid">
+    <div class="habit-card buf">
+      <div class="habit-icon">🏦</div>
+      <div class="habit-label">Buffert månadsvis</div>
+      <div class="habit-amount">10 000 kr</div>
+      <div class="habit-sub">→ trygghetskudde 250 000 kr</div>
+    </div>
+    <div class="habit-card barn">
+      <div class="habit-icon">👧👦</div>
+      <div class="habit-label">Barnsparande</div>
+      <div class="habit-amount">1 000 kr</div>
+      <div class="habit-sub">500 kr Ellen + 500 kr Noel</div>
+    </div>
+    <div class="habit-card fri">
+      <div class="habit-icon">🎉</div>
+      <div class="habit-label">Sparkvot (netto)</div>
+      <div class="habit-amount">~12%</div>
+      <div class="habit-sub">11 000 av 95 114 kr/mån</div>
+    </div>
+  </div>
+
+  <!-- Buffertkudde Journey -->
+  <div class="journey-card">
+    <div class="ct">🏦 Buffertkudde — din trygghet</div>
+    <div class="journey-header">
+      <div>
+        <div class="journey-amounts">
+          <span class="journey-cur">40 016 kr</span>
+          <span class="journey-tgt">av 250 000 kr</span>
+        </div>
+        <div style="font-size:13px;color:var(--gt);margin-top:4px">En trygghetskudde ger er 2–3 månaders marginal om något händer</div>
+      </div>
+      <div class="journey-pct">16% uppnått</div>
+    </div>
+    <div class="journey-bar">
+      <div class="journey-fill" id="sp-buf-fill" style="width:0%"></div>
+    </div>
+
+    <!-- Milestones -->
+    <div class="milestones">
+      <div class="ms-item">
+        <div class="ms-dot done">✅</div>
+        <div>
+          <div class="ms-label">Startade spara — ni är igång!</div>
+          <div class="ms-when">Idag, mars 2026</div>
+          <div class="ms-amount">40 016 kr</div>
+        </div>
+      </div>
+      <div class="ms-item">
+        <div class="ms-dot now">⭐</div>
+        <div>
+          <div class="ms-label">100 000 kr — första stora milstolpen</div>
+          <div class="ms-when">Ungefär juli 2026 (med skatteåterbäring juni)</div>
+          <div class="ms-amount">40 000 + 3 mån × 10 000 + 37 000 skatteåterbäring = 107 000 kr</div>
+          <div class="ms-note">🎯 Ni når 100k redan i juni tack vare skatteåterbäringen!</div>
+        </div>
+      </div>
+      <div class="ms-item">
+        <div class="ms-dot soon">🔓</div>
+        <div>
+          <div class="ms-label">Fri från föräldraskulden — sparandet fördubblas!</div>
+          <div class="ms-when">December 2026</div>
+          <div class="ms-amount">+10 000 kr/mån frigörs → 20 000 kr/mån till buffert</div>
+          <div class="ms-note">Projektion: ~157 000 kr vid årets slut</div>
+        </div>
+      </div>
+      <div class="ms-item">
+        <div class="ms-dot future">🏁</div>
+        <div>
+          <div class="ms-label">250 000 kr — Full trygghetskudde! 🎉</div>
+          <div class="ms-when">Ungefär april 2027</div>
+          <div class="ms-amount">250 000 kr</div>
+          <div class="ms-note">Med 20 000 kr/mån efter december 2026 + skatteåterbäring</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projected timeline chart -->
+    <div style="margin-top:24px">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--p);margin-bottom:12px">📈 Projicerad bufferttillväxt</div>
+      <div class="cw" style="height:220px"><canvas id="bufChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Barnsparande -->
+  <div class="barn-grid">
+    <div class="barn-card">
+      <div class="barn-top">
+        <div class="barn-avatar girl">👧</div>
+        <div>
+          <div class="barn-name">Ellen</div>
+          <div class="barn-sub">500 kr/mån på Avanza</div>
+        </div>
+      </div>
+      <div class="barn-stats">
+        <div class="barn-stat">
+          <div class="barn-stat-v">500 kr</div>
+          <div class="barn-stat-l">Per månad</div>
+        </div>
+        <div class="barn-stat">
+          <div class="barn-stat-v">6 000 kr</div>
+          <div class="barn-stat-l">Per år</div>
+        </div>
+        <div class="barn-stat">
+          <div class="barn-stat-v">~120k</div>
+          <div class="barn-stat-l">Om 20 år*</div>
+        </div>
+        <div class="barn-stat">
+          <div class="barn-stat-v">0 kr</div>
+          <div class="barn-stat-l">Insatt hittills</div>
+        </div>
+      </div>
+      <div class="barn-prg"><div class="barn-prg-f" style="width:0%"></div></div>
+      <div style="font-size:11px;color:var(--gt);margin-top:6px">*inkl. uppskattad avkastning på globalt indexfond</div>
+    </div>
+    <div class="barn-card">
+      <div class="barn-top">
+        <div class="barn-avatar boy">👦</div>
+        <div>
+          <div class="barn-name">Noel</div>
+          <div class="barn-sub">500 kr/mån på Avanza</div>
+        </div>
+      </div>
+      <div class="barn-stats">
+        <div class="barn-stat">
+          <div class="barn-stat-v">500 kr</div>
+          <div class="barn-stat-l">Per månad</div>
+        </div>
+        <div class="barn-stat">
+          <div class="barn-stat-v">6 000 kr</div>
+          <div class="barn-stat-l">Per år</div>
+        </div>
+        <div class="barn-stat">
+          <div class="barn-stat-v">~120k</div>
+          <div class="barn-stat-l">Om 20 år*</div>
+        </div>
+        <div class="barn-stat">
+          <div class="barn-stat-v">0 kr</div>
+          <div class="barn-stat-l">Insatt hittills</div>
+        </div>
+      </div>
+      <div class="barn-prg"><div class="barn-prg-f" style="width:0%"></div></div>
+      <div style="font-size:11px;color:var(--gt);margin-top:6px">*inkl. uppskattad avkastning på globalt indexfond</div>
+    </div>
+  </div>
+
+  <!-- Freedom moment -->
+  <div class="freedom-card">
+    <div class="freedom-inner">
+      <div class="freedom-eyebrow">Markera i kalendern</div>
+      <div class="freedom-title">Frihetsögonblicket — December 2026</div>
+      <div class="freedom-sub">Sista inbetalningen till Felicias föräldrar görs i november 2026. Från december frigörs 10 000 kr varje månad — pengarna ni jobbat hårt för. Ni väljer om ni vill rusa mot buffertmålet, starta resfonden, eller unna er något ni sparat på.</div>
+      <div class="freedom-months">
+        <div class="freedom-month"><div class="freedom-month-label">Frigjort</div><div class="freedom-month-val">10 000 kr</div></div>
+        <div class="freedom-month"><div class="freedom-month-label">Per år</div><div class="freedom-month-val">120 000 kr</div></div>
+        <div class="freedom-month"><div class="freedom-month-label">Månader kvar</div><div class="freedom-month-val" id="months-to-free">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Kassa Coach 💜 · Uppdaterad 18 mars 2026 · Sparplan 2026–2027</footer>
+
+</div><!-- /tab-sparmal -->
+</div><!-- /wrap -->
+
+<script>
+const MONTHS  = ["Sep 25","Okt 25","Nov 25","Dec 25","Jan 26","Feb 26","Mar 26*"];
+// Fasta: bolån 9805 + billån 4509 + skola 2822 + städ 1928 + energi 4295 + försäkringar 3500 + abonnemang 2900 + fack 1233 + föräldraskuld 10000 = 40992
+const FIXED   = 40992;
+const INC     = [87137,87934,89764,86095,92000,91600,91625];
+const MAR_NOTE = "Lön utbet. 24 feb — mars inkomst";
+
+const DATA = {
+  "Mat & dagligvaror":   [17001,17755,15118,14386,16838,16385,13433],
+  "Restaurang & café":   [1301,948,1540,1545,2882,773,1422],
+  "Streaming":           [2410,2761,1863,2659,2298,1861,1379],
+  "Abonnemang":          [2020,1610,693,1610,1272,1426,748],
+  "Hälsa & apotek":      [968,1166,1898,2026,1080,234,584],
+  "Kläder & personligt": [8654,6148,5448,3169,3356,100,110],
+  "Hem & investering":   [3274,404,0,3470,90,1412,38287],
+  "Tennis & sport":      [370,60,2400,80,945,1670,3505],
+  "Försäkringar":        [833,833,880,880,880,880,880],
+  "Energi & vatten":     [3019,1569,1195,4669,5834,4275,0],
+  "Transport":           [119,162,119,145,72,35,890],
+};
+
+// ✅ Godkända budgetmål — satta av Felicia & Pelle mars 2026
+const BUD = {
+  "Mat & dagligvaror":  15000,
+  "Restaurang & café":  3000,
+  "Streaming":          1228,
+  "Abonnemang":         1687,
+  "Hälsa & apotek":     500,
+  "Kläder & personligt":5000,
+  "Hem & investering":  5000,
+  "Tennis & sport":     1500,
+  "Försäkringar":       3500,
+  "Energi & vatten":    5000,
+  "Transport":          800,
+  "Fickpengar Felicia": 1500,
+  "Fickpengar Pelle":   1500,
+};
+
+// Hem & investering is a special "investment" category — distinct color
+const COLS = {
+  "Mat & dagligvaror":"#9C27B0","Restaurang & café":"#E91E8C",
+  "Streaming":"#00ACC1","Abonnemang":"#7986CB","Hälsa & apotek":"#26A69A",
+  "Kläder & personligt":"#F06292","Hem & investering":"#F9A825",
+  "Tennis & sport":"#66BB6A","Försäkringar":"#8D6E63",
+  "Fickpengar Felicia":"#E91E8C","Fickpengar Pelle":"#9C27B0",
+  "Energi & vatten":"#FFA726","Transport":"#78909C",
+};
+
+const GOALS = [
+  {name:"🏦 Buffertkudde",cur:40016,tgt:250000},
+  {name:"📈 Barnsparande",cur:0,tgt:100000},
+  {name:"✈️ Sommarsemester",cur:0,tgt:30000},
+  {name:"🌍 Drömresa",cur:0,tgt:80000},
+];
+const EVENTS = [
+  {ico:"🏡",type:"done",  name:"Altanmöbler — Jysk",     when:"Mars 2026 ✅", amt:-37383},
+  {ico:"💸",type:"done",  name:"Skuld föräldrar (pågår)",when:"Feb–Nov 2026", amt:-10000},
+  {ico:"📬",type:"coming",name:"Skatteåterbäring",        when:"Juni 2026 ⏳", amt:37000},
+  {ico:"🎉",type:"future",name:"Skuldfri! +10 000/mån",  when:"December 2026",amt:10000},
+];
+
+const kr = (n,plus=false) => (plus&&n>0?'+':'')+Math.round(n).toLocaleString('sv-SE')+' kr';
+const mi  = () => parseInt(document.getElementById('msel').value);
+const totRor = i => Object.entries(DATA).reduce((s,[k,v])=>s+v[i],0);
+
+// KPIs
+function renderKPIs(i){
+  const inc=INC[i], ror=totRor(i), net=inc-FIXED-ror;
+  document.getElementById('ki').textContent=kr(inc);
+  document.getElementById('ki-s').textContent=i===6?MAR_NOTE:'kr / månaden';
+  document.getElementById('kf').textContent=kr(FIXED);
+  document.getElementById('kv').textContent=kr(ror);
+  document.getElementById('kv-s').textContent=i===6?'t.o.m. 17 mars':'mat, kläder, nöje…';
+  const ne=document.getElementById('kn');
+  ne.textContent=kr(net,true); ne.className='kv '+(net>=0?'pos':'neg');
+  document.getElementById('kn-s').textContent=net>=0?'✅ Positivt netto':'⚠️ Kontrollera engångskostn.';
+  const msgs=["Sep sett 📊","Okt analyserat 🎯","Nov klart 👀","God jul! 🎄","Nytt år, ny start! 💪","Starkt netto! 🚀","Mars pågår — du har koll! ⭐"];
+  document.getElementById('hdr-sub').textContent=msgs[i]||'Din ekonomiska översikt';
+}
+
+// Buffer
+function renderBuffer(){
+  const cur=40016, tgt=250000;
+  const p=cur/tgt;
+  setTimeout(()=>document.getElementById('bfill').style.width=(p*100)+'%',300);
+  document.getElementById('bsub').textContent=`${Math.round(p*100)}% uppnått · ${kr(tgt-cur)} kvar till trygghetsmålet`;
+  // With 10k/mån + 37k skatteåterbäring juni + 20k/mån from dec → full ~apr 2027
+  document.getElementById('bmsg').textContent='💜 Sparplan: 10 000 kr/mån till bufferten + 500 kr var till Ellen & Noel. Skatteåterbäring juni (+37 000 kr) ger ett stort kliv. Buffertkudden full ~april 2027! 🎉';
+}
+
+// Category bars — with grouping
+function renderCats(i){
+  const everyday = ["Mat & dagligvaror","Restaurang & café","Streaming","Abonnemang","Hälsa & apotek","Kläder & personligt","Tennis & sport","Försäkringar","Energi & vatten","Transport","Fickpengar Felicia","Fickpengar Pelle"];
+  const invest   = ["Hem & investering"];
+  const allCats  = [...everyday, ...invest];
+  const vals     = allCats.map(c=>DATA[c]?.[i]||0);
+  const maxV     = Math.max(...vals, 1);
+
+  let html='';
+
+  // Everyday
+  html += `<div class="cat-group-label">📦 Vardagsköp (löpande)</div>`;
+  everyday.forEach(c=>{
+    const v=DATA[c]?.[i]||0; if(!v) return;
+    const b=BUD[c]||0; const w=Math.min(v/maxV*100,100);
+    let st='—'; if(b>0){st=v<=b*.85?'✅':v<=b?'✅':v<=b*1.15?'⚠️':'🚨';}
+    const col=COLS[c]||'#9C27B0';
+    const bstr=b>0?`<span style="color:var(--gt)">(bud. ${Math.round(b/1000)}k)</span>`:'';
+    html+=`<div class="cat-row">
+      <div class="cat-lbl">${c}<span class="cat-tag lop">löp.</span></div>
+      <div class="cat-bw"><div class="cat-b" style="width:${w}%;background:${col}"></div></div>
+      <div class="cat-amt">${kr(v)}</div>
+      <div class="cat-st">${st}</div>
+    </div>`;
+  });
+
+  // Hem & investering
+  const hemV=DATA["Hem & investering"]?.[i]||0;
+  if(hemV>0){
+    html+=`<div class="cat-divider"></div>`;
+    html+=`<div class="cat-group-label">🏡 Hem &amp; investering (engångsköp)</div>`;
+    const w=Math.min(hemV/maxV*100,100);
+    html+=`<div class="cat-row">
+      <div class="cat-lbl">Hem &amp; investering<span class="cat-tag ev">engång</span></div>
+      <div class="cat-bw"><div class="cat-b" style="width:${w}%;background:#F9A825"></div></div>
+      <div class="cat-amt" style="color:#7B6002;font-weight:800">${kr(hemV)}</div>
+      <div class="cat-st">🏡</div>
+    </div>`;
+  }
+
+  document.getElementById('cat-bars').innerHTML=html||'<div style="color:var(--gt);font-size:13px">Inga utgifter denna månad</div>';
+}
+
+// Goals
+function renderGoals(){
+  document.getElementById('goals').innerHTML=GOALS.map(g=>{
+    const p=Math.min(g.cur/g.tgt,1),pd=Math.round(p*100);
+    return `<div class="gc"><div class="gn">${g.name}</div>
+    <div class="ga"><div class="gcur">${g.cur.toLocaleString('sv-SE')} kr</div><div class="gtgt">av ${g.tgt.toLocaleString('sv-SE')} kr</div></div>
+    <div class="gbt"><div class="gbf" style="width:${pd}%"></div></div>
+    <div style="font-size:11px;color:var(--gt);margin-top:4px">${pd}% uppnått</div></div>`;
+  }).join('');
+}
+
+// Events
+function renderEvents(){
+  document.getElementById('events').innerHTML=EVENTS.map(e=>`
+    <div class="ev-card">
+      <div class="ev-ico ${e.type}">${e.ico}</div>
+      <div>
+        <div class="ev-name">${e.name}</div>
+        <div class="ev-when">${e.when}</div>
+        <div class="ev-amt ${e.amt<0?'neg':'pos'}">${e.amt<0?'− ':'+ '}${Math.abs(e.amt).toLocaleString('sv-SE')} kr</div>
+      </div>
+    </div>`).join('');
+}
+
+// Insights
+function renderInsights(i){
+  const ins=[];
+  const kladV=DATA["Kläder & personligt"][i];
+  const hemV=DATA["Hem & investering"][i];
+  const matV=DATA["Mat & dagligvaror"][i];
+  const net=INC[i]-FIXED-totRor(i);
+
+  ins.push({type:'good',ico:'🏦',t:`<strong>Sparplan på plats! 10 000 kr/mån → buffert. 1 000 kr/mån → Ellen & Noel.</strong> Med skatteåterbäringen i juni (+37 000 kr) är buffertkudden full april 2027. 🎉`});
+
+  if(hemV>5000)
+    ins.push({type:'gold',ico:'🏡',t:`<strong>Hem &amp; investering ${kr(hemV)}</strong> — det är ett engångsköp, inte en vanlig månadsutgift. Håll isär det från vardagsbudgeten.`});
+
+  if(kladV>4000)
+    ins.push({type:'warn',ico:'👗',t:`<strong>Kläder &amp; personligt ${kr(kladV)}</strong> — lite över budget (4 000 kr). Boozt är störst historiskt (~3 700 kr/mån snitt).`});
+  else if(kladV>0)
+    ins.push({type:'good',ico:'👗',t:`<strong>Kläder &amp; personligt ${kr(kladV)}</strong> — inom budget! 🎉`});
+
+  if(matV>16372)
+    ins.push({type:'warn',ico:'🛒',t:`<strong>Mat ${kr(matV)}</strong> — lite över budget 16 372 kr. Storhandling tidigt i månaden kan ge ojämn fördelning.`});
+  else
+    ins.push({type:'good',ico:'🛒',t:`<strong>Mat ${kr(matV)}</strong> — inom budget! Willys E-handel + Hemköp fungerar bra.`});
+
+  ins.push({type:'tip',ico:'💡',t:`<strong>Skuldfri december 2026!</strong> 10 000 kr/mån frigörs — sparandet fördubblas till 20 000 kr/mån. Buffertkudden full på rekordtid.`});
+  ins.push({type:'good',ico:'💰',t:`<strong>Ny månadsmarginal: ~13 600 kr.</strong> Budget godkänd mars 2026 inkl. 1 500 kr fickpengar var. Fri att spendera på precis vad ni vill — inga frågor ställs! 💜`});
+
+  if(net>15000)
+    ins.push({type:'good',ico:'🎉',t:`<strong>Starkt netto ${kr(net)}!</strong> Ni klarar er ekonomi med marginal denna månad.`});
+
+  ins.push({type:'tip',ico:'💅',t:`<strong>Naglar & skönhet budgeterat: 550 kr/mån.</strong> Akrylnaglar ~1 ggr/mån — lagt till i budgeten. Kläder & shopping för Ellen &amp; Noel ingår i Kläder &amp; personligt.`});
+  ins.push({type:'tip',ico:'📺',t:`<strong>Streaming-tips:</strong> SkyShowtime (79 kr) + Amazon Prime (69 kr) = 148 kr/mån. Använder ni båda? Det är 1 776 kr/år.`});
+
+  document.getElementById('insights').innerHTML=ins.map(x=>`
+    <div class="ins ${x.type}"><div class="ins-ico">${x.ico}</div><div class="ins-txt">${x.t}</div></div>`).join('');
+}
+
+// Charts
+let nChart,sChart,mChart,cChart;
+function initCharts(){
+  Chart.defaults.font.family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+  Chart.defaults.color='#757575';
+
+  const m6=MONTHS.slice(0,6);
+  const inc6=INC.slice(0,6);
+  const ror6=m6.map((_,i)=>totRor(i));
+  const net6=inc6.map((v,i)=>v-FIXED-ror6[i]);
+
+  // Netto trend
+  nChart=new Chart(document.getElementById('nettoChart'),{
+    type:'line',
+    data:{labels:m6,datasets:[
+      {label:'Inkomst',data:inc6,borderColor:'#9C27B0',backgroundColor:'rgba(156,39,176,.08)',fill:true,tension:.4,borderWidth:2.5,pointRadius:4},
+      {label:'Rörliga',data:ror6,borderColor:'#E91E8C',backgroundColor:'rgba(233,30,140,.06)',fill:true,tension:.4,borderWidth:2,pointRadius:3},
+      {label:'Netto',data:net6,borderColor:'#00ACC1',backgroundColor:'rgba(0,172,193,.06)',fill:false,tension:.4,borderWidth:3,pointRadius:5},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false}},y:{beginAtZero:false,ticks:{callback:v=>(v/1000).toFixed(0)+'k kr'},grid:{color:'rgba(0,0,0,.04)'}}}}
+  });
+
+  // Kläder vs Hem split — grouped bar
+  sChart=new Chart(document.getElementById('splitChart'),{
+    type:'bar',
+    data:{labels:MONTHS,datasets:[
+      {label:'Kläder & personligt',data:DATA["Kläder & personligt"],backgroundColor:'rgba(240,98,146,.8)',borderRadius:5,borderSkipped:false},
+      {label:'Hem & investering',  data:DATA["Hem & investering"],  backgroundColor:'rgba(249,168,37,.85)',borderRadius:5,borderSkipped:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{usePointStyle:true,padding:14,font:{size:11}}}},
+      scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:v=>(v/1000).toFixed(0)+'k kr'},grid:{color:'rgba(0,0,0,.04)'}}}}
+  });
+
+  // Mat trend
+  mChart=new Chart(document.getElementById('matChart'),{
+    type:'bar',
+    data:{labels:MONTHS,datasets:[
+      {label:'Faktisk',data:DATA["Mat & dagligvaror"],backgroundColor:MONTHS.map((_,i)=>i===6?'rgba(233,30,140,.5)':'rgba(156,39,176,.7)'),borderRadius:6,borderSkipped:false},
+      {label:'Budget 16 372 kr',data:Array(7).fill(16372),type:'line',borderColor:'#FFD600',borderWidth:2.5,borderDash:[6,3],pointRadius:0,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{usePointStyle:true,padding:16,font:{size:11}}}},
+      scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:v=>(v/1000).toFixed(0)+'k kr'},grid:{color:'rgba(0,0,0,.04)'}}}}
+  });
+
+  // Stacked 6-mån (excl Hem)
+  const stackCats=Object.keys(DATA).filter(c=>c!=="Hem & investering");
+  cChart=new Chart(document.getElementById('catChart'),{
+    type:'bar',
+    data:{labels:MONTHS.slice(0,6),datasets:stackCats.map(c=>({label:c,data:DATA[c].slice(0,6),backgroundColor:(COLS[c]||'#9C27B0')+'CC',borderRadius:3,borderSkipped:false}))},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:12,font:{size:10}}}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>(v/1000).toFixed(0)+'k kr'},grid:{color:'rgba(0,0,0,.04)'}}}}
+  });
+}
+
+function update(){
+  const i=mi();
+  renderKPIs(i); renderCats(i); renderInsights(i);
+}
+
+// Tab switching
+function switchTab(name, btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='sparmal') initSparmal();
+}
+
+// Sparmål tab
+let bufChart;
+function initSparmal(){
+  // Animate buffer fill
+  setTimeout(()=>{
+    const el=document.getElementById('sp-buf-fill');
+    if(el) el.style.width='16%';
+  },300);
+
+  // Months to freedom (Dec 2026)
+  const now=new Date();
+  const free=new Date(2026,11,1);
+  const diff=Math.max(0,Math.round((free-now)/(1000*60*60*24*30.5)));
+  const mf=document.getElementById('months-to-free');
+  if(mf) mf.textContent=diff+' mån';
+
+  // Buffer projection chart
+  if(bufChart) bufChart.destroy();
+  const startBuf=40016;
+  const skatteJun=37000;
+  const months10k=['Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
+  const months20k=['Jan 27','Feb 27','Mar 27','Apr 27'];
+  const labels=[...months10k,...months20k];
+  const projBuf=[];
+  let cur=startBuf;
+  for(let i=0;i<labels.length;i++){
+    cur+=10000;
+    if(i===3) cur+=skatteJun; // June skatteåterbäring
+    if(i>=9) cur+=10000; // Dec 2026 onwards = 20k/month
+    projBuf.push(Math.min(cur,250000));
+  }
+  const target=Array(labels.length).fill(250000);
+
+  const canv=document.getElementById('bufChart');
+  if(!canv) return;
+  bufChart=new Chart(canv,{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'Projicerad buffert',data:projBuf,
+       borderColor:'#9C27B0',backgroundColor:'rgba(156,39,176,.1)',
+       fill:true,tension:.4,borderWidth:3,pointRadius:5,
+       pointBackgroundColor:projBuf.map(v=>v>=250000?'#FFD600':'#9C27B0')},
+      {label:'Mål 250 000 kr',data:target,
+       borderColor:'#FFD600',borderWidth:2,borderDash:[6,4],
+       pointRadius:0,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:true,position:'top',labels:{usePointStyle:true,padding:16,font:{size:11}}},
+        tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${Math.round(ctx.parsed.y).toLocaleString('sv-SE')} kr`}}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:11}}},
+        y:{beginAtZero:false,min:0,max:270000,
+           ticks:{callback:v=>(v/1000).toFixed(0)+'k kr'},
+           grid:{color:'rgba(0,0,0,.04)'}}
+      },
+      animation:{onComplete:({chart})=>{
+        const ctx2=chart.ctx;
+        const ds=chart.data.datasets[0];
+        const meta=chart.getDatasetMeta(0);
+        meta.data.forEach((pt,i)=>{
+          if(ds.data[i]>=250000){
+            ctx2.save();
+            ctx2.font='bold 14px sans-serif';
+            ctx2.fillStyle='#FFD600';
+            ctx2.textAlign='center';
+            ctx2.fillText('🎉',pt.x,pt.y-18);
+            ctx2.restore();
+          }
+        });
+      }}
+    }
+  });
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  renderBuffer(); renderGoals(); renderEvents(); initCharts(); update();
+});
+</script>
+</body>
+</html>
